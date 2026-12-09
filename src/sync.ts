@@ -2,6 +2,7 @@ import { getAccessToken } from './blizzard/auth';
 import { BlizzardClient, pickAvatar } from './blizzard/client';
 import { type NormalizedCharacter, normalize } from './blizzard/normalize';
 import type { Db } from './db/client';
+import { armoryUrl } from './discord/armory';
 import type { DiscordEmbed } from './discord/webhook';
 import { publishEmbeds } from './discord/webhook';
 import { recapColor } from './events/colors';
@@ -108,7 +109,9 @@ async function syncCharacter(
   }
 
   // One grouped embed per character per sweep.
-  await publishEmbeds(env.DISCORD_WEBHOOK, [buildRecapEmbed(data, current, fresh, region)]);
+  await publishEmbeds(env.DISCORD_WEBHOOK, [
+    buildRecapEmbed(data, current, fresh, region, character.slug),
+  ]);
 
   return fresh.length;
 }
@@ -149,6 +152,7 @@ function buildRecapEmbed(
   current: NormalizedCharacter,
   fresh: DetectedEvent[],
   region: string,
+  slug: string,
 ): DiscordEmbed {
   const name = data.profile.name;
   const className = data.profile.character_class.name;
@@ -161,6 +165,7 @@ function buildRecapEmbed(
   return {
     author: { name: `WoW Forever Armory · ${region.toUpperCase()} · ${data.profile.faction.name}` },
     title: `📜 ${name} has been busy`,
+    url: armoryUrl(region, slug),
     description: `${subtitle}\n\n${lines.join('\n')}`,
     color: recapColor(fresh),
     thumbnail: avatar ? { url: avatar } : undefined,

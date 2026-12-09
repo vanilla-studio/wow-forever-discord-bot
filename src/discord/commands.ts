@@ -3,6 +3,7 @@ import { BlizzardClient, pickAvatar } from '../blizzard/client';
 import type { CharacterProfile } from '../blizzard/types';
 import type { Db } from '../db/client';
 import type { Env } from '../types';
+import { armoryUrl } from './armory';
 import { Colors, factionColor } from './colors';
 import {
   embedReply,
@@ -204,6 +205,7 @@ async function check(interaction: Interaction, db: Db, env: Env): Promise<Respon
   return embedReply({
     author: { name: `WoW Forever Armory · ${region.toUpperCase()} · ${p.faction.name}` },
     title: displayName(p),
+    url: armoryUrl(region, slug),
     description: `Level ${p.level} ${p.race.name} ${p.character_class.name}`,
     color: factionColor(p.faction.name),
     thumbnail: avatar ? { url: avatar } : undefined,
