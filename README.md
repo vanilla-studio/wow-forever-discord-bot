@@ -44,6 +44,7 @@ src/
     commands.ts       /follow /unfollow /list /check handlers (rich embeds)
     colors.ts         Shared embed palette + faction colors
     slug.ts           Normalizes "Name Surname" into the API slug
+    armory.ts         Builds the Forever armory URL that embed titles link to
   events/
     detect.ts         Diffs two snapshots into a list of events
     messages.ts       Goliardic English one-liners per event type
