@@ -1,6 +1,8 @@
 export interface DiscordEmbed {
   author?: { name: string };
   title?: string;
+  // Makes the title a clickable link.
+  url?: string;
   description?: string;
   color?: number;
   thumbnail?: { url: string };
