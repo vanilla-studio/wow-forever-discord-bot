@@ -180,7 +180,7 @@ async function check(interaction: Interaction, db: Db, env: Env): Promise<Respon
 
   const p = data.profile;
   const fields: Array<{ name: string; value: string; inline: boolean }> = [
-    { name: 'Item level', value: String(p.equipped_item_level), inline: true },
+    { name: 'Item level', value: String(p.equipped_item_level ?? 'Unknown'), inline: true },
     { name: 'Achievements', value: String(data.achievements.total_quantity), inline: true },
   ];
   if (p.last_login_timestamp) {

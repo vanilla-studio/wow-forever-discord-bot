@@ -1,6 +1,6 @@
 import { getAccessToken } from './blizzard/auth';
 import { BlizzardClient, pickAvatar } from './blizzard/client';
-import { type NormalizedCharacter, normalize } from './blizzard/normalize';
+import { itemLevel, type NormalizedCharacter, normalize } from './blizzard/normalize';
 import type { Db } from './db/client';
 import { armoryUrl } from './discord/armory';
 import type { DiscordEmbed } from './discord/webhook';
@@ -72,7 +72,7 @@ async function syncCharacter(
     data: {
       characterId: character.id,
       level: current.level,
-      equippedItemLevel: current.equippedItemLevel,
+      equippedItemLevel: current.equippedItemLevel ?? 0, // 0 = unknown
       achievementPoints: current.achievementPoints,
       achievementCount: current.achievementCount,
       lastLoginTimestamp: current.lastLoginTimestamp,
@@ -159,7 +159,9 @@ function buildRecapEmbed(
   const raceName = data.profile.race.name;
   const avatar = pickAvatar(data.media);
 
-  const subtitle = `${raceName} ${className} · now level ${current.level} · iLvl ${current.equippedItemLevel}`;
+  const ilvl =
+    current.equippedItemLevel === undefined ? '' : ` · iLvl ${current.equippedItemLevel}`;
+  const subtitle = `${raceName} ${className} · now level ${current.level}${ilvl}`;
   const lines = renderRecapLines(fresh);
 
   return {
@@ -187,7 +189,7 @@ async function loadPreviousState(db: Db, characterId: number): Promise<Normalize
 
   return {
     level: last.level,
-    equippedItemLevel: last.equippedItemLevel,
+    equippedItemLevel: itemLevel(last.equippedItemLevel),
     achievementPoints: last.achievementPoints,
     achievementCount: last.achievementCount,
     lastLoginTimestamp: last.lastLoginTimestamp ?? undefined,
