@@ -189,7 +189,7 @@ async function loadPreviousState(db: Db, characterId: number): Promise<Normalize
 
   return {
     level: last.level,
-    equippedItemLevel: itemLevel(last.equippedItemLevel),
+    equippedItemLevel: await lastKnownItemLevel(db, characterId, last.equippedItemLevel),
     achievementPoints: last.achievementPoints,
     achievementCount: last.achievementCount,
     lastLoginTimestamp: last.lastLoginTimestamp ?? undefined,
@@ -203,6 +203,28 @@ async function loadPreviousState(db: Db, characterId: number): Promise<Normalize
     achievements: safeParse(last.achievementsJson, []),
     titles: safeParse(last.titlesJson, []),
   };
+}
+
+/**
+ * Returns the latest snapshot's item level. When that one is unknown (the API
+ * omitted it), falls back to the most recent known value, so a gain across an
+ * outage (18 -> unknown -> 25) still gets announced.
+ */
+async function lastKnownItemLevel(
+  db: Db,
+  characterId: number,
+  latest: number,
+): Promise<number | undefined> {
+  const known = itemLevel(latest);
+  if (known !== undefined) {
+    return known;
+  }
+  const row = await db.snapshot.findFirst({
+    where: { characterId, equippedItemLevel: { gt: 0 } },
+    orderBy: { fetchedAt: 'desc' },
+    select: { equippedItemLevel: true },
+  });
+  return itemLevel(row?.equippedItemLevel);
 }
 
 function safeParse<T>(json: string | null, fallback: T): T {

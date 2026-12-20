@@ -138,6 +138,11 @@ describe('detectEvents', () => {
       baseState({ equippedItemLevel: 30 }),
     ).filter((e) => e.type === 'item-level');
     expect(missingBefore).toHaveLength(0);
+    const bothMissing = detectEvents(
+      baseState({ equippedItemLevel: undefined }),
+      baseState({ equippedItemLevel: undefined }),
+    ).filter((e) => e.type === 'item-level');
+    expect(bothMissing).toHaveLength(0);
   });
 
   it('announces the first epic once', () => {
