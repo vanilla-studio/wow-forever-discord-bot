@@ -92,12 +92,14 @@ export function detectEvents(
   }
 
   // Item level climbed by a meaningful amount (avoids spamming every piece).
-  const ilvlGain = current.equippedItemLevel - previous.equippedItemLevel;
-  if (ilvlGain >= ITEM_LEVEL_STEP) {
+  // Skip when either side is unknown: the API sometimes omits item level.
+  const prevIlvl = previous.equippedItemLevel;
+  const currIlvl = current.equippedItemLevel;
+  if (prevIlvl !== undefined && currIlvl !== undefined && currIlvl - prevIlvl >= ITEM_LEVEL_STEP) {
     events.push({
       type: 'item-level',
-      dedupeKey: `item-level:${current.equippedItemLevel}`,
-      data: { from: previous.equippedItemLevel, to: current.equippedItemLevel },
+      dedupeKey: `item-level:${currIlvl}`,
+      data: { from: prevIlvl, to: currIlvl },
     });
   }
 

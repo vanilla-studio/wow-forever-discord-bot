@@ -127,6 +127,24 @@ describe('detectEvents', () => {
     expect(jumped[0].data.to).toBe(22);
   });
 
+  it('skips item level when either side is unknown', () => {
+    const missingNow = detectEvents(
+      baseState({ equippedItemLevel: 18 }),
+      baseState({ equippedItemLevel: undefined }),
+    ).filter((e) => e.type === 'item-level');
+    expect(missingNow).toHaveLength(0);
+    const missingBefore = detectEvents(
+      baseState({ equippedItemLevel: undefined }),
+      baseState({ equippedItemLevel: 30 }),
+    ).filter((e) => e.type === 'item-level');
+    expect(missingBefore).toHaveLength(0);
+    const bothMissing = detectEvents(
+      baseState({ equippedItemLevel: undefined }),
+      baseState({ equippedItemLevel: undefined }),
+    ).filter((e) => e.type === 'item-level');
+    expect(bothMissing).toHaveLength(0);
+  });
+
   it('announces the first epic once', () => {
     const events = detectEvents(baseState({ epicCount: 0 }), baseState({ epicCount: 1 }));
     expect(events.filter((e) => e.type === 'first-epic')).toHaveLength(1);

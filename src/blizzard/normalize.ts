@@ -34,7 +34,8 @@ export interface NormalizedTitle {
 
 export interface NormalizedCharacter {
   level: number;
-  equippedItemLevel: number;
+  // Undefined when Blizzard does not send an item level.
+  equippedItemLevel?: number;
   achievementPoints: number;
   achievementCount: number;
   lastLoginTimestamp?: number;
@@ -58,7 +59,7 @@ const STAT_QUESTS_COMPLETED = 98;
 export function normalize(data: CharacterData): NormalizedCharacter {
   return {
     level: data.profile.level,
-    equippedItemLevel: data.profile.equipped_item_level,
+    equippedItemLevel: itemLevel(data.profile.equipped_item_level),
     achievementPoints: data.profile.achievement_points,
     achievementCount: data.achievements.total_quantity,
     lastLoginTimestamp: data.profile.last_login_timestamp,
@@ -72,6 +73,14 @@ export function normalize(data: CharacterData): NormalizedCharacter {
     fallingDeaths: statValue(data, STAT_FALLING_DEATHS),
     questsCompleted: statValue(data, STAT_QUESTS_COMPLETED),
   };
+}
+
+/**
+ * Returns a usable item level, or undefined when the API omits it. Zero is
+ * also "unknown": snapshots store 0 when the value was missing.
+ */
+export function itemLevel(value: number | null | undefined): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
 /** Number of equipped EPIC-quality items. */

@@ -14,8 +14,10 @@ export interface CharacterProfile {
   surname?: string;
   level: number;
   achievement_points: number;
-  average_item_level: number;
-  equipped_item_level: number;
+  // Missing on Forever profiles written since the late-November 2026
+  // maintenance (Blizzard API bug), so treat both as optional.
+  average_item_level?: number;
+  equipped_item_level?: number;
   last_login_timestamp?: number;
   character_class: KeyRef;
   race: KeyRef;

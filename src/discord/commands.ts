@@ -1,5 +1,6 @@
 import { getAccessToken } from '../blizzard/auth';
 import { BlizzardClient, pickAvatar } from '../blizzard/client';
+import { itemLevel } from '../blizzard/normalize';
 import type { CharacterProfile } from '../blizzard/types';
 import type { Db } from '../db/client';
 import type { Env } from '../types';
@@ -180,7 +181,11 @@ async function check(interaction: Interaction, db: Db, env: Env): Promise<Respon
 
   const p = data.profile;
   const fields: Array<{ name: string; value: string; inline: boolean }> = [
-    { name: 'Item level', value: String(p.equipped_item_level), inline: true },
+    {
+      name: 'Item level',
+      value: String(itemLevel(p.equipped_item_level) ?? 'Unknown'),
+      inline: true,
+    },
     { name: 'Achievements', value: String(data.achievements.total_quantity), inline: true },
   ];
   if (p.last_login_timestamp) {
